@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { CSSProperties } from 'react';
-import { Menu, X, MessageCircle, Instagram, Facebook } from 'lucide-react';
+import { Menu, X, MessageCircle, Instagram, Facebook, ArrowUpRight } from 'lucide-react';
 import Carousel from './components/Carousel';
 import type { CarouselItem } from './components/Carousel';
 import Portfolio, { PortfolioProject } from './components/Portfolio';
@@ -8,10 +8,14 @@ import ServiceCard from './components/ServiceCard';
 import ContactForm from './components/ContactForm';
 import Hero from './components/Hero';
 import SectionHeading from './components/SectionHeading';
-
-const DELIVERY_ORIGIN = 'Downtown San Francisco';
+import SoundPackages from './components/SoundPackages';
+import SoundWork from './components/SoundWork';
+import { deliveryOrigin, partnerNote, soundEquipment, soundPackages, startingPrice, voidPath, type Inquiry } from './sound';
+import useStudioEffects from './useStudioEffects';
 
 function App() {
+  useStudioEffects();
+  const [inquiry, setInquiry] = useState<Inquiry>('Sound rental');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -19,38 +23,6 @@ function App() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      const card = (e.target as Element).closest?.('.lc-card') as HTMLElement | null;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
-      card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
-    };
-    document.addEventListener('pointermove', onMove);
-    return () => document.removeEventListener('pointermove', onMove);
-  }, []);
-
-  useEffect(() => {
-    const els = document.querySelectorAll('.lc-reveal');
-    const show = (el: Element) => el.setAttribute('data-in', 'true');
-    if (typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      els.forEach(show);
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          show(entry.target);
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
   }, []);
 
   const servicesRef = useRef<HTMLElement>(null);
@@ -63,25 +35,41 @@ function App() {
   const experientialRef = useRef<HTMLElement>(null);
   const portfolioRef = useRef<HTMLElement>(null);
   const contactRef = useRef<HTMLElement>(null);
+  const [contactVisible, setContactVisible] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+
+  useEffect(() => {
+    if (!contactRef.current || typeof IntersectionObserver === 'undefined') return;
+    const hero = document.querySelector('.hero');
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === hero) setHeroVisible(entry.isIntersecting);
+        else setContactVisible(entry.isIntersecting);
+      }
+    });
+    if (hero) observer.observe(hero);
+    observer.observe(contactRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const scrollToSection = (ref: React.RefObject<HTMLElement>) => {
-    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ref.current?.scrollIntoView({ block: 'start' });
     setMobileMenuOpen(false);
   };
 
   const services: { title: string; description: string; ref: React.RefObject<HTMLElement>; image: string; contain?: boolean }[] = [
     {
+      title: 'Event Sound Rentals',
+      description: 'Void Acoustics and QSC systems with setup and an on-site operator.',
+      ref: soundRentalsRef,
+      image: '/void-air-motion.png',
+      contain: true
+    },
+    {
       title: 'Event Lighting Rentals',
       description: 'Professional lighting equipment for events of all sizes',
       ref: lightingRentalsRef,
       image: '/hero/lighting-rentals.jpg'
-    },
-    {
-      title: 'Event Sound Rentals',
-      description: 'Pro PA systems, mics, mixers, and DJ gear with setup and an operator included.',
-      ref: soundRentalsRef,
-      image: '/void-air-motion.png',
-      contain: true
     },
     {
       title: 'Custom LED Lighting Design',
@@ -111,103 +99,6 @@ function App() {
     { url: 'https://i.imgur.com/AbUUj8k.jpeg?auto=compress&cs=tinysrgb&w=1200', caption: 'Sculpted Void Sound System Rental', type: 'image' },
     { url: '/media/dj-equipment-setup.jpg', caption: 'DJ Equipment & Audio Setup', type: 'image' },
     { url: 'https://static1.squarespace.com/static/6470e041f3511e5436207665/6470e053f3511e5436207be1/6484bed25290055c8981bf08/1709328401620/Kalid.png?auto=compress&cs=tinysrgb&w=1200', caption: 'Live Sound Audio Engineering', type: 'image' }
-  ];
-
-  // Sound rental inventory
-  const soundEquipment = [
-    {
-      name: 'Void Air Motion v2',
-      quantity: 4,
-      blurb: 'Visually stunning, fiberglass sculpted, high-output loudspeaker. Ideal as mains speakers for 500–1000 person events.'
-    },
-    {
-      name: 'Void Arcline 218 Subwoofer',
-      quantity: 6,
-      blurb: 'Dual 18" subwoofer delivering deep, room-filling low end for DJ sets and live shows.'
-    },
-    {
-      name: 'QSC K12.2',
-      quantity: 2,
-      blurb: '12" powered loudspeaker ideal as monitors or mains for small scale events.'
-    },
-    {
-      name: 'Cerwin-Vega CVA-118',
-      quantity: 1,
-      blurb: '18" Active Subwoofer ideal for small scale events or DJ monitor.'
-    }
-  ];
-
-  // "Which system do I need?" — audience-size → system → price
-  const systemGuide = [
-    {
-      audience: 'Under 100 guests',
-      system: 'QSC K12.2 pair + Cerwin-Vega CVA-118 sub',
-      bestFor: 'Intimate weddings, small parties, spoken word',
-      price: 'from $1,000',
-      href: '#packages'
-    },
-    {
-      audience: '100 – 500 guests',
-      system: '2× Void Arcline 218 subs + 2× Void Air Motion mains',
-      bestFor: 'Mid-size weddings, corporate events, DJ sets',
-      price: 'from $3,000',
-      href: '#packages'
-    },
-    {
-      audience: '500+ guests',
-      system: '6× Void Arcline 218 subs + 4× Void Air Motion mains',
-      bestFor: 'Festivals, large corporate, live music',
-      price: 'Contact for pricing',
-      href: '#contact'
-    }
-  ];
-
-  // 3-tier sound rental packages
-  const soundPackages = [
-    {
-      tier: 'Small',
-      audience: 'Under 100 guests',
-      price: '$1,000',
-      priceNote: 'starting, with local delivery & setup',
-      system: 'QSC K12.2, 1× Cerwin-Vega CVA-118',
-      includes: [
-        `Delivery within 25 miles of ${DELIVERY_ORIGIN}`,
-        'Setup and teardown',
-        'Basic cabling package',
-        'Sound check with operator on-site'
-      ],
-      highlight: false
-    },
-    {
-      tier: 'Medium',
-      audience: '100 – 500 guests',
-      price: '$3,000',
-      priceNote: 'starting, with local delivery & setup',
-      system: '2× Void Arcline 218, 2× Void Air Motion Large',
-      includes: [
-        `Delivery within 50 miles of ${DELIVERY_ORIGIN}`,
-        'Setup and teardown',
-        'Full cabling and signal package',
-        'Sound check with operator on-site',
-        'Backup system on standby'
-      ],
-      highlight: true
-    },
-    {
-      tier: 'Large',
-      audience: '500+ guests',
-      price: 'Contact for pricing',
-      priceNote: 'custom quote based on venue and run-of-show',
-      system: '6× Void Arcline 218, 4× Void Air Motion',
-      includes: [
-        'Delivery and logistics quoted for your venue',
-        'Full setup, sound check, and operation',
-        'Dedicated system tech throughout the event',
-        'Complete backup PA system on-site',
-        'Coordination with venue and other vendors'
-      ],
-      highlight: false
-    }
   ];
 
   // Use cases — each links to the right system package
@@ -366,9 +257,9 @@ function App() {
     }
   ];
 
-  const scrollToSoundQuote = () => {
-    contactRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setMobileMenuOpen(false);
+  const requestQuote = (service: Inquiry) => {
+    setInquiry(service);
+    scrollToSection(contactRef);
   };
 
   return (
@@ -377,12 +268,15 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-20">
             <div className="flex items-center space-x-2">
-              <span className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+              <span className="text-xl min-[360px]:text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
                 Lightcode Labs
               </span>
             </div>
 
-            <div className="hidden md:flex space-x-8">
+            <div className="hidden min-[1100px]:flex items-center gap-5 xl:gap-7 text-sm xl:text-base">
+              <a className="lc-navlink font-semibold text-teal-300" href={voidPath}>
+                Void Rentals
+              </a>
               <button onClick={() => scrollToSection(soundRentalsRef)} className="lc-navlink">
                 Sound Rentals
               </button>
@@ -424,7 +318,9 @@ function App() {
               </a>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                className="min-[1100px]:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
@@ -433,8 +329,11 @@ function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden bg-black/[.96] border-t border-white/10">
+          <div className="min-[1100px]:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto bg-black/[.96] border-t border-white/10">
             <div className="px-4 py-4 space-y-3">
+              <a href={voidPath} className="block py-2 font-semibold text-teal-300">
+                Void Rentals
+              </a>
               <button onClick={() => scrollToSection(soundRentalsRef)} className="block w-full text-left py-2 hover:text-teal-400 transition-colors">
                 Sound Rentals
               </button>
@@ -501,7 +400,7 @@ function App() {
 
           <div className="lc-reveal mt-12 text-center">
             <button
-              onClick={scrollToSoundQuote}
+              onClick={() => scrollToSection(contactRef)}
               className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
             >
               <MessageCircle className="w-5 h-5" />
@@ -516,19 +415,14 @@ function App() {
         <div className="max-w-7xl mx-auto">
           <SectionHeading num="01" label="Hear it" title="Event Sound Rentals">
             <p className="text-xl text-white/70 text-center mb-12 max-w-3xl mx-auto">
-              We deliver Void Acoustics and QSC sound systems from {DELIVERY_ORIGIN} to venues across the Bay Area. Our crew sets up the speakers, mics, mixers and DJ gear and runs sound throughout your event.
+              We deliver Void Acoustics and QSC sound systems from {deliveryOrigin} to venues across the Bay Area. Our crew sets up the speakers, mics, mixers and DJ gear and runs sound throughout your event.
             </p>
           </SectionHeading>
 
-          <div className="lc-reveal mb-12">
-            <Carousel images={soundRentalsPortfolio} />
-          </div>
-
-          <h3 className="lc-label lc-label--aura text-center mb-8">
-            Available Sound Equipment
-          </h3>
-
-          <div className="my-8 flex flex-col sm:flex-row items-center justify-center gap-4 lc-reveal">
+          <div className="mb-10 flex flex-wrap gap-4 lc-reveal">
+            <a className="lc-btn inline-flex items-center gap-2 px-6 py-3" href={voidPath}>
+              Explore Void rentals <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
             <button
               onClick={() => scrollToSection(soundSystemPickerRef)}
               className="lc-btn--ghost px-6 py-3"
@@ -543,6 +437,11 @@ function App() {
             </button>
           </div>
 
+          <div className="lc-reveal mb-12">
+            <Carousel images={soundRentalsPortfolio} />
+          </div>
+
+          <h3 className="lc-label lc-label--aura mb-6">Our in-house inventory</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
             {soundEquipment.map((item, index) => (
               <div
@@ -551,21 +450,24 @@ function App() {
                 style={{ '--i': Math.min(index, 5) } as CSSProperties}
               >
                 <div className="lc-label mb-2">
-                  {item.quantity}× available
+                  {item.quantity}× in-house
                 </div>
                 <h4 className="text-xl font-bold mb-2 text-white">
                   {item.name}
                 </h4>
-                <p className="text-white/60 leading-relaxed">
-                  {item.blurb}
+                <p className="text-white/70 leading-relaxed">
+                  {item.description}
                 </p>
               </div>
             ))}
           </div>
 
+          <h3 className="lc-label lc-label--aura mb-3">Through our rental partners</h3>
+          <p className="text-white/70 max-w-3xl leading-relaxed">{partnerNote}</p>
+
           <div className="lc-reveal mt-12 text-center">
             <button
-              onClick={scrollToSoundQuote}
+              onClick={() => requestQuote('Sound rental')}
               className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
             >
               <MessageCircle className="w-5 h-5" />
@@ -595,14 +497,14 @@ function App() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[.08]">
-                {systemGuide.map((row, index) => (
-                  <tr key={index}>
+                {soundPackages.map(row => (
+                  <tr key={row.tier}>
                     <td className="px-4 py-4 font-semibold whitespace-nowrap">{row.audience}</td>
                     <td className="px-4 py-4 text-white/70">{row.system}</td>
                     <td className="px-4 py-4 text-white/50 hidden md:table-cell">{row.bestFor}</td>
                     <td className="px-4 py-4 text-right">
-                      <a href={row.href} className="text-teal-400 font-bold hover:text-teal-300 hover:underline transition-colors">
-                        {row.price}
+                      <a href="#contact" onClick={() => setInquiry(row.tier)} className="text-teal-400 font-bold hover:text-teal-300 hover:underline transition-colors">
+                        {startingPrice(row)}
                       </a>
                     </td>
                   </tr>
@@ -621,7 +523,7 @@ function App() {
 
             <div className="lc-reveal mt-12 text-center">
               <button
-                onClick={scrollToSoundQuote}
+                onClick={() => requestQuote('Sound rental')}
                 className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
               >
                 <MessageCircle className="w-5 h-5" />
@@ -641,50 +543,7 @@ function App() {
             </p>
           </SectionHeading>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {soundPackages.map((pkg, index) => (
-              <div
-                key={index}
-                className={`lc-card lc-reveal p-6 ${pkg.highlight ? 'lc-card--featured' : ''}`}
-                style={{ '--i': Math.min(index, 5) } as CSSProperties}
-              >
-                {pkg.highlight && (
-                  <div className="lc-label mb-2">
-                    Most Popular
-                  </div>
-                )}
-                <h3 className="text-2xl font-bold mb-1">{pkg.tier}</h3>
-                <div className="text-sm text-white/60 mb-4">{pkg.audience}</div>
-                <div className="mb-4">
-                  <div className="text-3xl font-bold text-teal-400">{pkg.price}</div>
-                  <div className="text-xs text-white/40 mt-1">{pkg.priceNote}</div>
-                </div>
-                <div className="mb-4 pb-4 border-b border-white/10">
-                  <div className="text-sm font-semibold text-white/70 mb-1">System</div>
-                  <div className="text-sm text-white/60">{pkg.system}</div>
-                </div>
-                <div className="text-sm font-semibold text-white/70 mb-2">Includes</div>
-                <ul className="space-y-2 text-sm text-white/60">
-                  {pkg.includes.map((item, i) => (
-                    <li key={i} className="flex items-start">
-                      <span className="text-teal-400 mr-2 mt-0.5">✓</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="lc-reveal mt-10 text-center">
-            <button
-              onClick={scrollToSoundQuote}
-              className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
-            >
-              <MessageCircle className="w-5 h-5" />
-              Get a Quote
-            </button>
-          </div>
+          <SoundPackages onSelect={setInquiry} />
         </div>
       </section>
 
@@ -715,7 +574,7 @@ function App() {
 
           <div className="lc-reveal mt-12 text-center">
             <button
-              onClick={scrollToSoundQuote}
+              onClick={() => requestQuote('Sound rental')}
               className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
             >
               <MessageCircle className="w-5 h-5" />
@@ -738,7 +597,7 @@ function App() {
 
           <div className="lc-reveal studio-action mt-12 text-center">
             <button
-              onClick={scrollToSoundQuote}
+              onClick={() => requestQuote('Lighting rental')}
               className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
             >
               <MessageCircle className="w-5 h-5" />
@@ -761,7 +620,7 @@ function App() {
 
           <div className="lc-reveal studio-action mt-12 text-center">
             <button
-              onClick={scrollToSoundQuote}
+              onClick={() => requestQuote('Other project')}
               className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
             >
               <MessageCircle className="w-5 h-5" />
@@ -784,7 +643,7 @@ function App() {
 
           <div className="lc-reveal studio-action mt-12 text-center">
             <button
-              onClick={scrollToSoundQuote}
+              onClick={() => requestQuote('Other project')}
               className="lc-btn inline-flex items-center gap-2 px-8 py-4 text-lg"
             >
               <MessageCircle className="w-5 h-5" />
@@ -798,24 +657,20 @@ function App() {
         <div className="max-w-7xl mx-auto">
           <SectionHeading num="05" label="See it" title="Our Portfolio">
             <p className="text-xl text-white/70 text-center mb-12 max-w-3xl mx-auto">
-              A look at the custom LED sculptures and immersive installations we've built for festivals, venues, and brands. Pick a project to explore the build.
+              See how we fit a sound system to a room, then explore our lighting and installation work.
             </p>
           </SectionHeading>
-          <Portfolio projects={portfolioProjects} onContactClick={scrollToSoundQuote} />
+          <SoundWork />
+          <div className="mt-16">
+            <SectionHeading title="Lighting & installations" as="h3" size="md" />
+          </div>
+          <Portfolio projects={portfolioProjects} onContactClick={() => requestQuote('Other project')} />
         </div>
       </section>
 
-      <section ref={contactRef} id="contact" className="lc-section py-20 px-4 scroll-mt-16">
-        <div className="max-w-7xl mx-auto studio-contact">
-          <SectionHeading num="06" label="Book it" title="Let's Create Something Amazing">
-            <p className="text-xl text-white/70 text-center mb-12">
-              Tell us what you need, your event date and the venue or city so we can confirm delivery and send a quote.
-            </p>
-          </SectionHeading>
-
-          <div className="lc-reveal">
-            <ContactForm />
-          </div>
+      <section ref={contactRef} id="contact" className="lc-section py-12 lg:py-20 px-4 scroll-mt-20">
+        <div className="max-w-7xl mx-auto">
+          <ContactForm inquiry={inquiry} onSelect={setInquiry} />
         </div>
       </section>
 
@@ -825,15 +680,15 @@ function App() {
         </div>
       </footer>
 
-      {/* Sticky "Get a Quote" CTA — always visible on mobile, floats on desktop */}
-      <button
-        onClick={scrollToSoundQuote}
-        className="lc-btn lc-btn--float fixed bottom-6 right-6 z-40 px-5 py-3 flex items-center gap-2"
-        aria-label="Get a Quote"
-      >
-        <MessageCircle className="w-5 h-5" />
-        <span className="hidden sm:inline">Get a Quote</span>
-      </button>
+      {!contactVisible && !mobileMenuOpen && (
+        <button
+          onClick={() => scrollToSection(contactRef)}
+          className={`lc-btn lc-btn--float fixed bottom-6 right-6 z-40 px-5 py-3 items-center gap-2 ${heroVisible ? 'hidden lg:flex' : 'flex'}`}
+        >
+          <MessageCircle className="w-5 h-5" aria-hidden="true" />
+          Get a Quote
+        </button>
+      )}
     </div>
   );
 }

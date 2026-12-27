@@ -1,28 +1,38 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import path from 'path';
+import { rentalMetadata, siteUrl } from './rentalMetadata';
+import { deliveryTerms, startingPrice, voidPackages, voidPath } from './src/sound';
 
-// Generates docs/sitemap.xml after every build so GitHub Pages serves it.
-function generateSitemap() {
+function rentalPages(): Plugin {
   return {
-    name: 'generate-sitemap',
-    closeBundle() {
-      const baseUrl = 'https://lightcodelabs.studio';
+    name: 'rental-pages',
+    // Keep the crawlable HTML, package cards and quote form on the same rates.
+    transformIndexHtml(html, ctx) {
+      return {
+        html: html
+          .replaceAll('{{voidPrice}}', startingPrice(voidPackages[0]))
+          .replaceAll('{{voidDelivery}}', deliveryTerms(voidPackages[0])),
+        tags: rentalMetadata(ctx.path.startsWith(voidPath)).map(block => ({
+          tag: 'script',
+          attrs: { type: 'application/ld+json' },
+          children: JSON.stringify(block, null, 2)
+        }))
+      };
+    },
+    generateBundle() {
       const today = new Date().toISOString().split('T')[0];
-      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${baseUrl}/</loc>
+      const entries = ['/', voidPath].map(route => `  <url>
+    <loc>${siteUrl}${route}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
-  </url>
+  </url>`).join('\n');
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
 </urlset>
 `;
-      const outPath = path.resolve(__dirname, 'docs/sitemap.xml');
-      fs.mkdirSync(path.dirname(outPath), { recursive: true });
-      fs.writeFileSync(outPath, sitemap);
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
     },
   };
 }
@@ -30,9 +40,10 @@ function generateSitemap() {
 // https://vitejs.dev/config/
 export default defineConfig({
   base: '/', // Custom domain
-  plugins: [react(), generateSitemap()],
+  plugins: [react(), rentalPages()],
   build: {
     outDir: 'docs', // Build directly to docs for GitHub Pages
+    rollupOptions: { input: ['index.html', `${voidPath.slice(1)}index.html`] },
   },
   optimizeDeps: {
     exclude: ['lucide-react'],

@@ -1,198 +1,96 @@
-import { useState, FormEvent } from 'react';
-import { Send, Mail } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { rentalQuestions, soundPackages, startingPrice, voidPackages, type Inquiry } from '../sound';
+import EmailForm from './EmailForm';
+import SectionHeading from './SectionHeading';
 
-const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
-
-interface FormData {
-  name: string;
-  email: string;
-  message: string;
+interface ContactFormProps {
+  inquiry: Inquiry;
+  onSelect: (inquiry: Inquiry) => void;
+  voidOnly?: boolean;
 }
 
-function ContactForm() {
-  const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    message: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
-
-  const accessKey = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-
-    if (!accessKey) {
-      setSubmitStatus('error');
-      setErrorMessage('Form is not configured yet. Please email us directly.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-    setErrorMessage('');
-
-    try {
-      const response = await fetch(WEB3FORMS_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          access_key: accessKey,
-          subject: `New contact from ${formData.name} via lightcodelabs.studio`,
-          from_name: 'Lightcode Labs Website',
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          botcheck: ''
-        })
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        setSubmitStatus('success');
-        setFormData({ name: '', email: '', message: '' });
-        setTimeout(() => setSubmitStatus('idle'), 5000);
-      } else {
-        setSubmitStatus('error');
-        setErrorMessage(result.message || 'Something went wrong. Please try again or email us directly.');
-      }
-    } catch {
-      setSubmitStatus('error');
-      setErrorMessage('Network error. Please try again or email us directly.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  if (!accessKey) {
-    return (
-      <div className="lc-card lc-card--static p-8">
-        <div className="text-center py-8">
-          <Mail className="w-12 h-12 text-teal-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold mb-3">Get in touch</h3>
-          <p className="text-white/70 mb-2">
-            Email us at{' '}
-            <a
-              href="mailto:hello@lightcodelabs.studio"
-              className="text-teal-400 hover:text-teal-300 transition-colors font-semibold"
-            >
-              hello@lightcodelabs.studio
-            </a>
-          </p>
-          <p className="text-sm text-white/40 mt-4">
-            The contact form will be available shortly.
-          </p>
-        </div>
-      </div>
-    );
-  }
+export default function ContactForm({ inquiry, onSelect, voidOnly = false }: ContactFormProps) {
+  const packages = voidOnly ? voidPackages : soundPackages;
+  const selected = packages.find(pkg => pkg.tier === inquiry);
+  const project = inquiry === 'Other project';
+  const sound = !project && inquiry !== 'Lighting rental';
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Los_Angeles' });
 
   return (
-    <form onSubmit={handleSubmit} className="lc-card lc-card--static p-8 space-y-6">
-      <div className="grid sm:grid-cols-2 gap-6">
-        <div>
-          <label htmlFor="name" className="block text-sm font-semibold text-white/80 mb-2">
-            Name *
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-3 bg-black/60 border border-white/10 rounded-lg focus:ring-2 focus:ring-teal-400 focus:border-transparent outline-none transition-all"
-            placeholder="Your name"
-          />
-        </div>
+    <div className="studio-contact">
+      <SectionHeading num={voidOnly ? '04' : '06'} label="Book it" title={voidOnly ? 'Check your date' : 'Get a quote'} size="md">
+        <p className="text-lg text-white/70 mb-8">
+          {project
+            ? 'Tell us about the project you have in mind. We will follow up by email.'
+            : 'Send your event details. We will confirm availability and pricing by email. A request does not reserve your date.'}
+        </p>
+      </SectionHeading>
 
-        <div>
-          <label htmlFor="email" className="block text-sm font-semibold text-white/80 mb-2">
-            Email *
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-3 bg-black/60 border border-white/10 rounded-lg focus:ring-2 focus:ring-teal-400 focus:border-transparent outline-none transition-all"
-            placeholder="your@email.com"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="message" className="block text-sm font-semibold text-white/80 mb-2">
-          Message *
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          value={formData.message}
-          onChange={handleChange}
-          required
-          rows={5}
-          className="w-full px-4 py-3 bg-black/60 border border-white/10 rounded-lg focus:ring-2 focus:ring-teal-400 focus:border-transparent outline-none transition-all resize-none"
-          placeholder="Tell us about your event, project, or rental needs..."
-        />
-      </div>
-
-      {submitStatus === 'success' && (
-        <div className="p-4 bg-emerald-500/20 border border-emerald-500 rounded-lg text-emerald-400">
-          Thanks! Your message is on its way. We'll get back to you soon.
-        </div>
-      )}
-
-      {submitStatus === 'error' && (
-        <div className="p-4 bg-red-500/20 border border-red-500 rounded-lg text-red-400">
-          {errorMessage}
-        </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="lc-btn w-full px-8 py-4 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-      >
-        {isSubmitting ? (
-          <>
-            <div className="w-5 h-5 border-2 border-black/60 border-t-transparent rounded-full animate-spin"></div>
-            Sending...
-          </>
-        ) : (
-          <>
-            <Send className="w-5 h-5" />
-            Send Message
-          </>
-        )}
-      </button>
-
-      <p className="text-center text-sm text-white/40">
-        Or email us directly at{' '}
-        <a
-          href="mailto:hello@lightcodelabs.studio"
-          className="text-teal-400 hover:text-teal-300 transition-colors"
+      <div className="studio-contact__form">
+        <EmailForm
+          subject={`${selected?.name ?? inquiry} inquiry`}
+          submitLabel={project ? 'Send message' : 'Request availability & pricing'}
+          confirmation={project
+            ? 'Thanks for getting in touch. We will reply by email.'
+            : 'Request received. We will check your date and email you a quote.'}
         >
-          hello@lightcodelabs.studio
-        </a>
-      </p>
-    </form>
+          <label className="sm:col-span-2">Service or package
+            <select id="package" name="package" value={inquiry} onChange={event => onSelect(event.target.value as Inquiry)}>
+              <option value="Sound rental">Sound rental - help me choose</option>
+              {packages.map(pkg => (
+                <option key={pkg.tier} value={pkg.tier}>{pkg.name} - {startingPrice(pkg)}</option>
+              ))}
+              {!voidOnly && <option value="Lighting rental">Lighting rental</option>}
+              {!voidOnly && <option value="Other project">LED design or other inquiry</option>}
+            </select>
+          </label>
+          {selected && <input type="hidden" name="system" value={selected.name} />}
+          {!project && (
+            <>
+              <label>Event date *
+                <input id="event-date" type="date" name="event_date" min={today} required />
+              </label>
+              <label>Estimated attendance *
+                <input id="attendance" type="number" name="attendance" inputMode="numeric" min={1} step={1} required placeholder="Guest count" />
+              </label>
+              <label>Venue or city *
+                <input id="venue" name="venue" required placeholder="Venue or city if undecided" />
+              </label>
+            </>
+          )}
+          <label>Name *
+            <input id="name" name="name" autoComplete="name" required placeholder="Your name" />
+          </label>
+          <label>Email *
+            <input id="email" type="email" name="email" autoComplete="email" required placeholder="you@example.com" />
+          </label>
+          <label className={project ? 'sm:col-span-2' : undefined}>Phone (optional)
+            <input id="phone" type="tel" name="phone" autoComplete="tel" placeholder="Best number to reach you" />
+          </label>
+          <label className="sm:col-span-2">{project ? 'Message *' : 'Event notes (optional)'}
+            <textarea
+              id="message"
+              name="message"
+              rows={3}
+              required={project}
+              placeholder={project ? 'What would you like to build?' : 'Timing, indoor or outdoor, artist requests, lighting...'}
+            />
+          </label>
+        </EmailForm>
+      </div>
+
+      {sound && (
+        <div className="mt-10 lg:mt-0 divide-y divide-white/15 border-y border-white/15">
+          {rentalQuestions(voidOnly).map(({ question, answer }) => (
+            <details key={question} className="lc-disclosure">
+              <summary className="flex items-center justify-between gap-4 py-4 font-semibold cursor-pointer">
+                {question} <Plus size={18} className="shrink-0 text-teal-300" aria-hidden="true" />
+              </summary>
+              <p className="pb-5 text-white/70 leading-relaxed">{answer}</p>
+            </details>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
-
-export default ContactForm;

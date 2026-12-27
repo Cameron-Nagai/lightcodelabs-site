@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, FocusEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { startingPrice, voidPackages, voidPath } from '../sound';
 
 const LINKS = [
-  { deg: 174, href: '#sound-rentals', caption: 'Void Air Motion Speakers · In our rental fleet', eyebrow: 'Hear it', title: 'Sound Rentals', description: 'PA systems with delivery, setup and an on-site operator.' },
+  { deg: 174, href: voidPath, caption: 'Void Air Motion Speakers · In our rental fleet', eyebrow: 'Hear it', title: 'Void Rentals', description: `Air Motion mains and Arcline bass. ${startingPrice(voidPackages[0])} with an operator.` },
   { deg: 138, href: '#lighting-rentals', caption: 'Sugarcubes · In our rental fleet', eyebrow: 'Light it', title: 'Lighting Rentals', description: 'Moving heads, par cans and full stage rigs.' },
   { deg: -30, href: '#led-design', caption: 'Church of Cannabis Denver', eyebrow: 'Build it', title: 'Custom LED Design', description: 'Pixel-mapped installations that respond to music.' },
   { deg: 6, href: '#experiential-design', caption: 'Electric Forest Festival', eyebrow: 'Feel it', title: 'Experiential Design', description: 'Immersive environments that engage every sense.' },
-  { deg: 42, href: '#portfolio', caption: 'Cuttlefish Art Car', eyebrow: 'See it', title: 'Portfolio', description: "LED sculptures and installations we've built." },
+  { deg: 42, href: '#portfolio', caption: 'Cuttlefish Art Car', eyebrow: 'See it', title: 'Portfolio', description: 'Sound setups, LED sculptures and installations.' },
   { deg: 90, href: '#contact', caption: '', eyebrow: 'Book it', title: 'Contact', description: 'Tell us about your event and get a quote.' },
 ];
 

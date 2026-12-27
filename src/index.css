@@ -431,6 +431,7 @@
 @keyframes hero-bloom { from { opacity: 0; transform: scale(.94); } }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .hero *, .hero *::before, .hero *::after { animation: none !important; transition: none !important; }
   .hero-speaker-drift { transform: none; }
 }
@@ -461,6 +462,32 @@
   mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
 }
 .lc-section > * { position: relative; z-index: 1; }
+
+.lc-fields {
+  color-scheme: dark;
+  font-size: .875rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / .85);
+}
+.lc-fields label { min-width: 0; }
+.lc-fields :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: .5rem;
+  padding: .7rem .85rem;
+  color: white;
+  background-color: #090b0c;
+  border: 1px solid var(--lc-hairline-strong);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.lc-fields :is(input, textarea, select):focus { border-color: rgb(var(--lc-aura-rgb)); }
+.lc-fields :is(input, textarea)::placeholder { color: rgb(255 255 255 / .48); }
+.lc-disclosure summary { list-style: none; }
+.lc-disclosure summary::-webkit-details-marker { display: none; }
+.lc-disclosure[open] summary svg { transform: rotate(45deg); }
 
 .lc-eyebrow {
   margin: 0 0 12px;
@@ -595,9 +622,11 @@
   .studio-contact {
     display: grid;
     grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-    gap: 5vw;
+    grid-template-rows: auto 1fr;
+    column-gap: 5vw;
     align-items: start;
   }
+  .studio-contact__form { grid-area: 1 / 2 / 3 / 3; }
 }
 
 #system-picker .lc-table a {

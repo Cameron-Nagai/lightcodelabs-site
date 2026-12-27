@@ -1,4 +1,3 @@
-import React from 'react';
 import { Cpu, Users, Lightbulb, Target } from 'lucide-react';
 
 const About = () => {
