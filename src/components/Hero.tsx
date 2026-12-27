@@ -84,7 +84,7 @@ function Hero() {
         <div className="hero__stage">
           <h1 className="hero__headline">
             <span className="hero__headline-main">Sound and <br />Lighting</span>
-            <span className="hero__headline-sub">Like You've Never Seen or Heard Before</span>
+            <span className="hero__headline-sub">Rentals in the San Francisco Bay Area</span>
           </h1>
           <div className="hero__ring">
             <span className="hero-ring__outer" />

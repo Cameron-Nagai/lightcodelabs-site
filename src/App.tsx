@@ -9,6 +9,8 @@ import ContactForm from './components/ContactForm';
 import Hero from './components/Hero';
 import SectionHeading from './components/SectionHeading';
 
+const DELIVERY_ORIGIN = 'Downtown San Francisco';
+
 function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -166,10 +168,10 @@ function App() {
       tier: 'Small',
       audience: 'Under 100 guests',
       price: '$1,000',
-      priceNote: 'starting, with delivery & setup',
+      priceNote: 'starting, with local delivery & setup',
       system: 'QSC K12.2, 1× Cerwin-Vega CVA-118',
       includes: [
-        'Delivery within 25 miles',
+        `Delivery within 25 miles of ${DELIVERY_ORIGIN}`,
         'Setup and teardown',
         'Basic cabling package',
         'Sound check with operator on-site'
@@ -180,10 +182,10 @@ function App() {
       tier: 'Medium',
       audience: '100 – 500 guests',
       price: '$3,000',
-      priceNote: 'starting, with delivery & setup',
+      priceNote: 'starting, with local delivery & setup',
       system: '2× Void Arcline 218, 2× Void Air Motion Large',
       includes: [
-        'Delivery within 50 miles',
+        `Delivery within 50 miles of ${DELIVERY_ORIGIN}`,
         'Setup and teardown',
         'Full cabling and signal package',
         'Sound check with operator on-site',
@@ -198,7 +200,7 @@ function App() {
       priceNote: 'custom quote based on venue and run-of-show',
       system: '6× Void Arcline 218, 4× Void Air Motion',
       includes: [
-        'Delivery and logistics planning',
+        'Delivery and logistics quoted for your venue',
         'Full setup, sound check, and operation',
         'Dedicated system tech throughout the event',
         'Complete backup PA system on-site',
@@ -514,7 +516,7 @@ function App() {
         <div className="max-w-7xl mx-auto">
           <SectionHeading num="01" label="Hear it" title="Event Sound Rentals">
             <p className="text-xl text-white/70 text-center mb-12 max-w-3xl mx-auto">
-              Crystal-clear audio for every occasion. Our professional sound systems include speakers, microphones, mixers, and DJ equipment with delivery, setup, and an on-site operator.
+              We deliver Void Acoustics and QSC sound systems from {DELIVERY_ORIGIN} to venues across the Bay Area. Our crew sets up the speakers, mics, mixers and DJ gear and runs sound throughout your event.
             </p>
           </SectionHeading>
 
@@ -578,7 +580,7 @@ function App() {
         <div className="max-w-5xl mx-auto">
           <SectionHeading size="md" title="Which system do I need?">
             <p className="text-lg text-white/70 text-center mb-10 max-w-3xl mx-auto">
-              Match your audience size to the right PA rig. All prices include delivery, setup, and on-site operator.
+              Match your audience size to the right PA rig. Every package includes setup, sound check and an on-site operator.
             </p>
           </SectionHeading>
 
@@ -635,7 +637,7 @@ function App() {
         <div className="max-w-7xl mx-auto">
           <SectionHeading size="md" title="Sound Rental Packages">
             <p className="text-lg text-white/70 text-center mb-10 max-w-3xl mx-auto">
-              Three tiers to fit any event size. Every package includes delivery, setup, and a dedicated sound operator.
+              Small and Medium packages include local delivery. For longer trips and the Large package, we quote delivery based on your venue.
             </p>
           </SectionHeading>
 
@@ -807,7 +809,7 @@ function App() {
         <div className="max-w-7xl mx-auto studio-contact">
           <SectionHeading num="06" label="Book it" title="Let's Create Something Amazing">
             <p className="text-xl text-white/70 text-center mb-12">
-              Ready to bring your vision to life? Get in touch for a quote.
+              Tell us what you need, your event date and the venue or city so we can confirm delivery and send a quote.
             </p>
           </SectionHeading>
 

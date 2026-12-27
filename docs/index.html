@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Event Sound &amp; Lighting Rental | LightCode Labs</title>
-    <meta name="description" content="Professional event sound and lighting rental. Void Air Motion, Arcline 218, and QSC PA systems for weddings, corporate events, festivals, DJ sets, and live music. Setup, delivery, and on-site tech included. Packages from $1,000." />
-    <meta name="keywords" content="sound rental, PA rental, event sound, wedding sound, DJ equipment rental, Void Air Motion, Arcline 218, QSC K12, event lighting, LightCode Labs" />
+    <title>San Francisco Sound &amp; Lighting Rentals | LightCode Labs</title>
+    <meta name="description" content="Bay Area sound and lighting rentals. Delivery from Downtown San Francisco is included within 25 miles for Small (QSC) and 50 miles for Medium (Void Acoustics)." />
+    <meta name="keywords" content="San Francisco sound system rental, Bay Area PA rental, San Francisco event lighting, Void Acoustics rental, Void Air Motion, Arcline 218, QSC K12.2, DJ equipment rental, LightCode Labs" />
     <meta name="author" content="LightCode Labs" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0f172a" />
@@ -16,15 +16,15 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lightcodelabs.studio/" />
-    <meta property="og:title" content="Event Sound &amp; Lighting Rental | LightCode Labs" />
-    <meta property="og:description" content="Professional PA system and lighting rental for events of all sizes. Void Air Motion, Arcline 218, QSC K12.2. Delivery and setup included. Packages from $1,000." />
+    <meta property="og:title" content="San Francisco Sound &amp; Lighting Rentals | LightCode Labs" />
+    <meta property="og:description" content="Void Acoustics and QSC sound systems, lighting and on-site support for Bay Area events. We deliver from Downtown San Francisco." />
     <meta property="og:image" content="https://lightcodelabs.studio/IMG_9594.JPG" />
     <meta property="og:site_name" content="LightCode Labs" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Event Sound &amp; Lighting Rental | LightCode Labs" />
-    <meta name="twitter:description" content="Professional PA system and lighting rental for events. Packages from $1,000." />
+    <meta name="twitter:title" content="San Francisco Sound &amp; Lighting Rentals | LightCode Labs" />
+    <meta name="twitter:description" content="Void Acoustics and QSC sound systems, lighting and on-site support for Bay Area events. We deliver from Downtown San Francisco." />
     <meta name="twitter:image" content="https://lightcodelabs.studio/IMG_9594.JPG" />
 
     <!-- Structured Data: LocalBusiness -->
@@ -34,12 +34,14 @@
       "@type": "LocalBusiness",
       "@id": "https://lightcodelabs.studio/#business",
       "name": "LightCode Labs",
-      "description": "Professional event sound and lighting rental. PA systems, microphones, mixers, DJ equipment, and full technical support for weddings, corporate events, festivals, and live music.",
+      "description": "Sound and lighting rentals for weddings, corporate events, festivals and live music across the San Francisco Bay Area. Delivery starts in Downtown San Francisco.",
       "url": "https://lightcodelabs.studio/",
       "image": "https://lightcodelabs.studio/IMG_9594.JPG",
       "priceRange": "$$",
       "address": {
         "@type": "PostalAddress",
+        "addressLocality": "San Francisco",
+        "addressRegion": "CA",
         "addressCountry": "US"
       },
       "openingHoursSpecification": {
@@ -48,10 +50,10 @@
         "opens": "00:00",
         "closes": "23:59"
       },
-      "areaServed": {
-        "@type": "State",
-        "name": "California"
-      }
+      "areaServed": [
+        {"@type": "City", "name": "San Francisco"},
+        {"@type": "Place", "name": "San Francisco Bay Area"}
+      ]
     }
     </script>
 
@@ -61,15 +63,18 @@
       "@context": "https://schema.org",
       "@type": "Service",
       "serviceType": "Event Sound System Rental",
-      "name": "PA System Rental",
-      "description": "Professional event sound rental including delivery, setup, sound check, and on-site technical support. Systems for events from intimate gatherings to 1000+ person festivals.",
+      "name": "San Francisco Sound System Rental",
+      "description": "Void Acoustics and QSC sound system rentals for Bay Area events. We deliver from Downtown San Francisco and provide setup, sound check and an on-site operator.",
       "provider": {"@id": "https://lightcodelabs.studio/#business"},
-      "areaServed": {"@type": "State", "name": "California"},
+      "areaServed": [
+        {"@type": "City", "name": "San Francisco"},
+        {"@type": "Place", "name": "San Francisco Bay Area"}
+      ],
       "offers": [
         {
           "@type": "Offer",
           "name": "Small Event Sound Package",
-          "description": "PA system for events under 100 guests. QSC K12.2 loudspeakers and Cerwin-Vega CVA-118 subwoofer with delivery, setup, and on-site operator.",
+          "description": "PA system for events under 100 guests. QSC K12.2 loudspeakers and Cerwin-Vega CVA-118 subwoofer with setup, an on-site operator and delivery within 25 miles of Downtown San Francisco.",
           "priceCurrency": "USD",
           "price": "1000",
           "availability": "https://schema.org/InStock"
@@ -77,7 +82,7 @@
         {
           "@type": "Offer",
           "name": "Medium Event Sound Package",
-          "description": "PA system for events 100-500 guests. 2x Arcline 218 subwoofers and 2x Void Air Motion mains with full delivery, setup, backup system, and dedicated operator.",
+          "description": "PA system for events of 100-500 guests. 2x Arcline 218 subwoofers and 2x Void Air Motion mains with setup, a backup system, a dedicated operator and delivery within 50 miles of Downtown San Francisco.",
           "priceCurrency": "USD",
           "price": "3000",
           "availability": "https://schema.org/InStock"
@@ -85,7 +90,7 @@
         {
           "@type": "Offer",
           "name": "Large Event Sound Package",
-          "description": "PA system for events 500+ guests. 6x Void Arcline 218 subs and 4x Void Air Motion mains with full logistics, setup, dedicated tech, and complete backup.",
+          "description": "PA system for events of 500+ guests. 6x Void Arcline 218 subs and 4x Void Air Motion mains with setup, a dedicated tech and complete backup. Delivery and logistics are quoted for each venue.",
           "priceCurrency": "USD",
           "availability": "https://schema.org/InStock"
         }
@@ -159,7 +164,7 @@
           "name": "How much does it cost to rent a PA system?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sound rental packages start at $1,000 for small events under 100 guests (with setup and delivery included), $3,000 for medium events 100-500 guests, and custom pricing for large events 500+. All packages include delivery, setup, and an on-site operator."
+            "text": "Sound rentals start at $1,000 for small events under 100 guests and $3,000 for medium events with 100-500 guests. Large events of 500+ guests are quoted individually. All packages include setup and an on-site operator."
           }
         },
         {
@@ -183,7 +188,7 @@
           "name": "Is delivery included?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Small and Medium packages include delivery within 25-50 miles. For larger distances or large events, delivery is quoted as part of the package."
+            "text": "We measure delivery distances from Downtown San Francisco. The Small package includes delivery within 25 miles and the Medium Void package includes delivery within 50 miles. For longer trips and the Large package, we quote delivery based on your venue."
           }
         }
       ]
@@ -192,7 +197,7 @@
 
     <!-- YouTube IFrame API -->
     <script src="https://www.youtube.com/iframe_api"></script>
-    <script type="module" crossorigin src="/assets/index-BSCcDRjD.js"></script>
+    <script type="module" crossorigin src="/assets/index-D7jivO68.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-CZ9yYY7y.css">
   </head>
   <body>
